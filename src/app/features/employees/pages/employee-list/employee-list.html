@@ -1,0 +1,59 @@
+<h1>Gestión de empleados</h1>
+
+<section>
+  <h2>Estadísticas</h2>
+
+  <p>Total: {{ store.totalEmployees() }}</p>
+  <p>Activos: {{ store.activeEmployees() }}</p>
+  <p>Inactivos: {{ store.inactiveEmployees() }}</p>
+
+  <p>
+    Masa salarial:
+    {{ store.totalSalary() | number: '1.2-2' }} €
+  </p>
+  <p>
+    Media salarial:
+    {{ store.averageSalary() | number: '1.2-2' }} €
+  </p>
+</section>
+
+<section>
+  <h2>Filtros</h2>
+
+  <input
+    #searchInput
+    type="search"
+    placeholder="Buscar empleado..."
+    (input)="store.setSearch(searchInput.value)"
+  />
+
+  <button (click)="store.setStatus('all')">Todos</button>
+
+  <button (click)="store.setStatus('active')">Activos</button>
+
+  <button (click)="store.setStatus('inactive')">Inactivos</button>
+</section>
+
+<section>
+  <h2>Empleados</h2>
+
+  @for (employee of store.filteredEmployees(); track employee.id) {
+    <article>
+      <h3>{{ employee.name }}</h3>
+
+      <p>{{ employee.department }}</p>
+
+      <p>{{ employee.salary }} €</p>
+
+      <p>
+        {{ employee.active ? 'Activo' : 'Inactivo' }}
+      </p>
+
+      <button (click)="store.toggleEmployee(employee.id)">Cambiar estado</button>
+
+      <button (click)="store.deleteEmployee(employee.id)">Eliminar</button>
+    </article>
+  } @empty {
+    <p>No se han encontrado empleados.</p>
+  }
+</section>

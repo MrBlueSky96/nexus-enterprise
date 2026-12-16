@@ -1,20 +1,11 @@
 import { Employee, Department, EmployeeStatus } from './employee.model';
 
-export type CreateEmployeeDto = Pick<
-  Employee,
-  'firstName' | 'lastName' | 'email' | 'salary' | 'department'
->;
+export type CreateEmployeeDto = Omit<Employee, 'id' | 'status'>;
 
-export type UpdateEmployeeDto = Partial<CreateEmployeeDto>;
+export type UpdateEmployeeDto = Partial<Omit<Employee, 'id'>>;
+
+export type EmployeeSummary = Pick<Employee, 'id' | 'firstName' | 'lastName' | 'email'>;
 
 export interface ChangeEmployeeStatusDto {
   status: EmployeeStatus;
-}
-
-export interface EmployeeFilters {
-  search?: string;
-  department?: Department;
-  status?: EmployeeStatus;
-  page?: number;
-  limit?: number;
 }

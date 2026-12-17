@@ -19,7 +19,7 @@ export class EmployeeListComponent implements OnInit {
 
   ngOnInit(): void {
     this.employeeService
-      .getEmployees()
+      .getAll()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (employees) => {

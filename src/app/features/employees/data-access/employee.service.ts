@@ -1,6 +1,9 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { Employee } from '../models/employee.model';
+import { UpdateEmployeeDto } from '../models/employee.dto';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +16,8 @@ export class EmployeeService {
       lastName: 'García',
       email: 'anagarcia@email.com',
       salary: 32000,
-      department: 'development',
+      role: 'DEVELOPER',
+      department: 'Desarrollo',
       status: 'active',
       createdAt: '',
     },
@@ -23,7 +27,8 @@ export class EmployeeService {
       lastName: 'López',
       email: 'carloslopez@email.com',
       salary: 28000,
-      department: 'marketing',
+      role: 'ADMIN',
+      department: 'Marketing',
       status: 'active',
       createdAt: '',
     },
@@ -33,13 +38,26 @@ export class EmployeeService {
       lastName: 'Pérez',
       email: 'lauraperez@email.com',
       salary: 35000,
-      department: 'development',
+      role: 'MANAGER',
+      department: 'Finanzas',
       status: 'inactive',
       createdAt: '',
     },
   ];
 
-  getEmployees(): Observable<Employee[]> {
-    return of(this.employees);
+  private readonly http = inject(HttpClient);
+
+  private readonly apiUrl = `${environment.apiUrl}/employees`;
+
+  getAll(): Observable<Employee[]> {
+    return this.http.get<Employee[]>(this.apiUrl);
+  }
+
+  getById(id: number): Observable<Employee> {
+    return this.http.get<Employee>(`${this.apiUrl}/${id}`);
+  }
+
+  update(id: number, dto: UpdateEmployeeDto): Observable<Employee> {
+    return this.http.patch<Employee>(`${this.apiUrl}/${id}`, dto);
   }
 }

@@ -1,8 +1,8 @@
-export type EmployeeRole = 'admin' | 'manager' | 'developer';
+import { Role } from './employee-permissions';
 
 export type EmployeeStatus = 'active' | 'inactive';
 
-export type Department = 'development' | 'marketing' | 'finance' | 'human-resources';
+export type Department = 'Desarrollo' | 'Marketing' | 'Finanzas' | 'Recursos_Humanos';
 
 export interface Employee {
   id: number;
@@ -10,6 +10,7 @@ export interface Employee {
   lastName: string;
   email: string;
   salary: number;
+  role: Role;
   department: Department;
   status: EmployeeStatus;
   createdAt?: string;

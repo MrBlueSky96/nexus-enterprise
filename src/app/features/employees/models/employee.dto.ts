@@ -1,4 +1,4 @@
-import { Employee, Department, EmployeeStatus } from './employee.model';
+import { Employee, EmployeeStatus } from './employee.model';
 
 export type CreateEmployeeDto = Omit<Employee, 'id' | 'status'>;
 

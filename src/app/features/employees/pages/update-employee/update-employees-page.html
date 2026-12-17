@@ -1,0 +1,7 @@
+@if (selectedEmployee) {
+  <app-employee-edit-form
+    [employee]="selectedEmployee"
+    (save)="updateEmployee($event)"
+    (cancel)="selectedEmployee = null"
+  />
+}

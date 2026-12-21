@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EmployeeRole {
+  ADMIN
+  MANAGER
+  DEVELOPER
+  DESIGNER
+}
+
+model Employee {
+  id         Int          @id @default(autoincrement())
+  firstName  String       @map("first_name")
+  lastName   String       @map("last_name")
+  email      String       @unique
+  role       EmployeeRole
+  department String
+  salary     Float
+  active     Boolean
+
+  @@map("employees")
+}

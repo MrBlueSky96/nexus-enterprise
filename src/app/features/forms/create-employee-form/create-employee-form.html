@@ -1,9 +1,16 @@
 <h2>Registrar empleado</h2>
 
+@if (successMessage) {
+  <p class="success-message">{{ successMessage }}</p>
+}
+
+@if (errorMessage) {
+  <p class="error-message">{{ errorMessage }}</p>
+}
+
 <form [formGroup]="createEmployeeForm" (ngSubmit)="submit()">
   <div>
     <label>Nombre</label>
-
     <input type="text" formControlName="firstName" />
 
     @if (
@@ -16,17 +23,25 @@
     @if (createEmployeeForm.controls.firstName.hasError('minlength')) {
       <small>Debe tener al menos 2 caracteres.</small>
     }
+
+    @if (createEmployeeForm.controls.firstName.hasError('whitespace')) {
+      <small>El nombre no puede contener solamente espacios.</small>
+    }
   </div>
 
   <div>
     <label>Apellidos</label>
-
     <input type="text" formControlName="lastName" />
+
+    @if (
+      createEmployeeForm.controls.lastName.touched && createEmployeeForm.controls.lastName.invalid
+    ) {
+      <small>Introduce unos apellidos válidos.</small>
+    }
   </div>
 
   <div>
     <label>Email</label>
-
     <input type="email" formControlName="email" />
 
     @if (createEmployeeForm.controls.email.touched && createEmployeeForm.controls.email.invalid) {
@@ -36,30 +51,39 @@
 
   <div>
     <label>Rol</label>
-
     <select formControlName="role">
       <option value="ADMIN">Administrador</option>
       <option value="MANAGER">Manager</option>
       <option value="DEVELOPER">Developer</option>
+      <option value="DESIGNER">Diseñador</option>
     </select>
   </div>
 
   <div>
     <label>Departamento</label>
-
     <select formControlName="department">
-      <option value="development">Desarrollo</option>
-      <option value="human-resources">Recursos_Humanos</option>
-      <option value="finance">Finanzas</option>
-      <option value="marketing">Marketing</option>
+      <option value="Engineering">Engineering</option>
+      <option value="Technology">Technology</option>
     </select>
   </div>
 
   <div>
     <label>Salario</label>
-
     <input type="number" formControlName="salary" />
+
+    @if (createEmployeeForm.controls.salary.touched && createEmployeeForm.controls.salary.invalid) {
+      <small>El salario debe estar entre 15.000 y 150.000.</small>
+    }
   </div>
 
-  <button type="submit">Crear empleado</button>
+  <div>
+    <label>
+      <input type="checkbox" formControlName="active" />
+      Empleado activo
+    </label>
+  </div>
+
+  <button type="submit" [disabled]="loading || createEmployeeForm.invalid">
+    {{ loading ? 'Guardando...' : 'Crear empleado' }}
+  </button>
 </form>

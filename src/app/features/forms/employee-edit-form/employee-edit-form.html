@@ -3,7 +3,6 @@
 
   <div>
     <label for="firstName">Nombre</label>
-
     <input id="firstName" type="text" formControlName="firstName" />
 
     @if (firstName.touched && firstName.invalid) {
@@ -21,7 +20,6 @@
 
   <div>
     <label for="lastName">Apellidos</label>
-
     <input id="lastName" type="text" formControlName="lastName" />
 
     @if (lastName.touched && lastName.invalid) {
@@ -31,7 +29,6 @@
 
   <div>
     <label for="email">Email</label>
-
     <input id="email" type="email" formControlName="email" />
 
     @if (email.touched && email.invalid) {
@@ -41,7 +38,6 @@
 
   <div>
     <label for="role">Rol</label>
-
     <select id="role" formControlName="role">
       @for (role of roles; track role) {
         <option [value]="role">{{ role }}</option>
@@ -51,29 +47,30 @@
 
   <div>
     <label for="department">Departamento</label>
-
     <select id="department" formControlName="department">
       @for (department of departments; track department) {
-        <option [value]="department">
-          {{ department }}
-        </option>
+        <option [value]="department">{{ department }}</option>
       }
     </select>
   </div>
 
   <div>
     <label for="salary">Salario</label>
-
     <input id="salary" type="number" formControlName="salary" />
 
     @if (employeeForm.controls.salary.touched && employeeForm.controls.salary.invalid) {
-      <small>El salario debe estar entre 1.000 y 200.000.</small>
+      <small> El salario debe estar entre 15.000 y 150.000. </small>
     }
   </div>
 
-  <button type="submit" [disabled]="employeeForm.invalid || employeeForm.pristine">
-    Guardar cambios
+  <div>
+    <label for="active">Empleado activo</label>
+    <input id="active" type="checkbox" formControlName="active" />
+  </div>
+
+  <button type="submit" [disabled]="employeeForm.invalid || !employeeForm.dirty || saving">
+    {{ saving ? 'Guardando...' : 'Guardar cambios' }}
   </button>
 
-  <button type="button" (click)="onCancel()">Cancelar</button>
+  <button type="button" (click)="onCancel()" [disabled]="saving">Cancelar</button>
 </form>

@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -18,14 +17,16 @@ export class ApiService<T> {
   }
 
   getByEmail(url: string, email: string): Observable<T> {
-    return this.http.get<T>(`${url}/email/${email}`);
+    const encodedEmail = encodeURIComponent(email);
+
+    return this.http.get<T>(`${url}/email/${encodedEmail}`);
   }
 
-  create<D>(url: string, dto: D): Observable<T> {
+  create<D extends object>(url: string, dto: D): Observable<T> {
     return this.http.post<T>(url, dto);
   }
 
-  update<D>(url: string, id: number, dto: D): Observable<T> {
+  update<D extends object>(url: string, id: number, dto: D): Observable<T> {
     return this.http.patch<T>(`${url}/${id}`, dto);
   }
 

@@ -22,6 +22,8 @@ import { Role } from '../../employees/models/employee-permissions';
 export class EmployeeEditFormComponent implements OnChanges {
   private readonly fb = inject(FormBuilder).nonNullable;
 
+  @Input() saving = false;
+
   @Input({ required: true })
   employee!: Employee;
 
@@ -34,9 +36,8 @@ export class EmployeeEditFormComponent implements OnChanges {
   @Output()
   cancel = new EventEmitter<void>();
 
-  readonly roles: Role[] = ['ADMIN', 'MANAGER', 'DEVELOPER'];
+  readonly roles: Role[] = ['ADMIN', 'MANAGER', 'DEVELOPER', 'DESIGNER'];
 
-  // readonly departments: Department[] = ['Desarrollo', 'Marketing', 'Finanzas', 'Recursos_Humanos'];
   readonly departments: Department[] = ['Engineering', 'Technology'];
 
   readonly employeeForm = this.fb.group({
@@ -55,6 +56,8 @@ export class EmployeeEditFormComponent implements OnChanges {
       Validators.min(15000),
       Validators.max(150000),
     ]),
+
+    active: this.fb.control(true),
   });
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -71,6 +74,7 @@ export class EmployeeEditFormComponent implements OnChanges {
       role: this.employee.role,
       department: this.employee.department,
       salary: this.employee.salary,
+      active: this.employee.active,
     });
 
     this.employeeForm.markAsPristine();
@@ -87,7 +91,42 @@ export class EmployeeEditFormComponent implements OnChanges {
       return;
     }
 
-    const changes: UpdateEmployeeDto = this.employeeForm.getRawValue();
+    const values = this.employeeForm.getRawValue();
+
+    // Construimos un DTO únicamente con los campos modificados.
+    const changes: UpdateEmployeeDto = {};
+
+    if (values.firstName !== this.employee.firstName) {
+      changes.firstName = values.firstName;
+    }
+
+    if (values.lastName !== this.employee.lastName) {
+      changes.lastName = values.lastName;
+    }
+
+    if (values.email !== this.employee.email) {
+      changes.email = values.email;
+    }
+
+    if (values.role !== this.employee.role) {
+      changes.role = values.role;
+    }
+
+    if (values.department !== this.employee.department) {
+      changes.department = values.department;
+    }
+
+    if (values.salary !== this.employee.salary) {
+      changes.salary = values.salary;
+    }
+
+    if (values.active !== this.employee.active) {
+      changes.active = values.active;
+    }
+
+    if (Object.keys(changes).length === 0) {
+      return;
+    }
 
     this.save.emit({
       id: this.employee.id,

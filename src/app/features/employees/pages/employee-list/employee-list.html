@@ -1,18 +1,30 @@
 <section class="employees-container">
   <h2>Listado de empleados</h2>
 
-  @if (loading) {
+  @if (loading()) {
     <p>Cargando empleados...</p>
   }
 
-  @if (errorMessage) {
+  @if (errorMessage()) {
     <p class="error">
-      {{ errorMessage }}
+      {{ errorMessage() }}
     </p>
   }
 
-  @if (!loading && !errorMessage) {
-    @if (employees.length === 0) {
+  @if (updateSuccessMessage()) {
+    <p class="success">
+      {{ updateSuccessMessage() }}
+    </p>
+  }
+
+  @if (updateErrorMessage()) {
+    <p class="error">
+      {{ updateErrorMessage() }}
+    </p>
+  }
+
+  @if (!loading() && !errorMessage()) {
+    @if (employees().length === 0) {
       <p>No hay empleados registrados.</p>
     } @else {
       <table>
@@ -25,34 +37,40 @@
             <th>Departamento</th>
             <th>Salario</th>
             <th>Estado</th>
+            <th>Acciones</th>
           </tr>
         </thead>
 
         <tbody>
-          @for (employee of employees; track employee.id) {
+          @for (employee of employees(); track employee.id) {
             <tr>
               <td>{{ employee.id }}</td>
-
-              <td>
-                {{ employee.firstName }}
-                {{ employee.lastName }}
-              </td>
-
+              <td>{{ employee.firstName }} {{ employee.lastName }}</td>
               <td>{{ employee.email }}</td>
-
               <td>{{ employee.role }}</td>
-
               <td>{{ employee.department }}</td>
-
               <td>{{ employee.salary | number: '1.2-2' }} €</td>
-
+              <td>{{ employee.active ? 'Activo' : 'Inactivo' }}</td>
               <td>
-                {{ employee.active ? 'Activo' : 'Inactivo' }}
+                <button type="button" (click)="editEmployee(employee)">Editar</button>
               </td>
             </tr>
           }
         </tbody>
       </table>
     }
+  }
+
+  @if (showEditForm() && selectedEmployee()) {
+    <section class="edit-section">
+      <h2>Editar empleado</h2>
+
+      <app-employee-edit-form
+        [saving]="updating()"
+        [employee]="selectedEmployee()!"
+        (save)="updateEmployee($event)"
+        (cancel)="cancelEdit()"
+      />
+    </section>
   }
 </section>

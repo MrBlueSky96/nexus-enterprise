@@ -1,46 +1,117 @@
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+
 import { DecimalPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 
 import { EmployeeService } from '../../data-access/employee.service';
 import { Employee } from '../../models/employee.model';
+import { UpdateEmployeeDto } from '../../models/employee.dto';
+import { EmployeeEditFormComponent } from '../../../forms/employee-edit-form/employee-edit-form';
 
 @Component({
   selector: 'employee-list',
   standalone: true,
   templateUrl: './employee-list.html',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, EmployeeEditFormComponent],
 })
 export class EmployeeListComponent implements OnInit {
-  private employeeService = inject(EmployeeService);
-  private destroyRef = inject(DestroyRef);
+  private readonly employeeService = inject(EmployeeService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  employees: Employee[] = [];
+  employees = signal<Employee[]>([]);
 
-  loading = false;
+  loading = signal(false);
+  errorMessage = signal('');
 
-  errorMessage = '';
+  selectedEmployee = signal<Employee | null>(null);
+  showEditForm = signal(false);
+  updating = signal(false);
+
+  updateErrorMessage = signal('');
+  updateSuccessMessage = signal('');
 
   ngOnInit(): void {
     this.loadEmployees();
   }
 
   loadEmployees(): void {
-    console.log(this.employees);
-    this.loading = true;
+    this.loading.set(true);
+    this.errorMessage.set('');
+
     this.employeeService
       .getAll()
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false)),
+      )
       .subscribe({
         next: (employees) => {
-          this.employees = employees;
-          this.loading = false;
+          this.employees.set(employees);
         },
         error: (error) => {
           console.error('Error al cargar empleados:', error);
-          this.errorMessage = 'No se pudieron cargar los empleados.';
-          this.loading = false;
+          this.errorMessage.set('No se pudieron cargar los empleados.');
         },
       });
+  }
+
+  editEmployee(employee: Employee): void {
+    this.selectedEmployee.set(employee);
+    this.showEditForm.set(true);
+
+    this.updateErrorMessage.set('');
+    this.updateSuccessMessage.set('');
+  }
+
+  updateEmployee(event: { id: number; changes: UpdateEmployeeDto }): void {
+    if (this.updating()) {
+      return;
+    }
+
+    this.updating.set(true);
+    this.updateErrorMessage.set('');
+    this.updateSuccessMessage.set('');
+
+    this.employeeService
+      .update(event.id, event.changes)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.updating.set(false)),
+      )
+      .subscribe({
+        next: (updatedEmployee) => {
+          this.employees.update((employees) =>
+            employees.map((employee) =>
+              employee.id === updatedEmployee.id ? updatedEmployee : employee,
+            ),
+          );
+
+          this.showEditForm.set(false);
+          this.selectedEmployee.set(null);
+
+          this.updateSuccessMessage.set('Empleado actualizado correctamente.');
+        },
+        error: (error: HttpErrorResponse) => {
+          console.error('Error al actualizar empleado:', error);
+
+          if (error.status === 400) {
+            this.updateErrorMessage.set('Los datos enviados no superan las validaciones.');
+          } else if (error.status === 404) {
+            this.updateErrorMessage.set('El empleado no existe.');
+          } else if (error.status === 409) {
+            this.updateErrorMessage.set('Conflicto al actualizar el empleado.');
+          } else {
+            this.updateErrorMessage.set('No se pudo actualizar el empleado.');
+          }
+        },
+      });
+  }
+
+  cancelEdit(): void {
+    this.showEditForm.set(false);
+    this.selectedEmployee.set(null);
+    this.updateErrorMessage.set('');
   }
 }

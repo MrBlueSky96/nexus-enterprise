@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Employee } from '../models/employee.model';
 import { CreateEmployeeDto, UpdateEmployeeDto } from '../models/employee.dto';
 import { environment } from '../../../../environments/environment';

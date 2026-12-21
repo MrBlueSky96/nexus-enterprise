@@ -9,42 +9,6 @@ import { ApiService } from '../../../api/api.service';
   providedIn: 'root',
 })
 export class EmployeeService {
-  private employees: Employee[] = [
-    {
-      id: 1,
-      firstName: 'Ana',
-      lastName: 'García',
-      email: 'anagarcia@email.com',
-      salary: 32000,
-      role: 'DEVELOPER',
-      department: 'Desarrollo',
-      status: 'active',
-      createdAt: '',
-    },
-    {
-      id: 2,
-      firstName: 'Carlos',
-      lastName: 'López',
-      email: 'carloslopez@email.com',
-      salary: 28000,
-      role: 'ADMIN',
-      department: 'Marketing',
-      status: 'active',
-      createdAt: '',
-    },
-    {
-      id: 3,
-      firstName: 'Laura',
-      lastName: 'Pérez',
-      email: 'lauraperez@email.com',
-      salary: 35000,
-      role: 'MANAGER',
-      department: 'Finanzas',
-      status: 'inactive',
-      createdAt: '',
-    },
-  ];
-
   private readonly api = inject(ApiService<Employee>);
 
   private readonly apiUrl = `${environment.apiUrl}/employees`;
@@ -55,6 +19,10 @@ export class EmployeeService {
 
   getById(id: number): Observable<Employee> {
     return this.api.getById(this.apiUrl, id);
+  }
+
+  getByEmail(email: string): Observable<Employee> {
+    return this.api.getByEmail(this.apiUrl, email);
   }
 
   create(dto: CreateEmployeeDto): Observable<Employee> {

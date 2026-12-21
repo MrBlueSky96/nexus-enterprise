@@ -36,7 +36,8 @@ export class EmployeeEditFormComponent implements OnChanges {
 
   readonly roles: Role[] = ['ADMIN', 'MANAGER', 'DEVELOPER'];
 
-  readonly departments: Department[] = ['Desarrollo', 'Marketing', 'Finanzas', 'Recursos_Humanos'];
+  // readonly departments: Department[] = ['Desarrollo', 'Marketing', 'Finanzas', 'Recursos_Humanos'];
+  readonly departments: Department[] = ['Engineering', 'Technology'];
 
   readonly employeeForm = this.fb.group({
     firstName: this.fb.control('', [Validators.required, Validators.minLength(2)]),
@@ -47,7 +48,7 @@ export class EmployeeEditFormComponent implements OnChanges {
 
     role: this.fb.control<Role>('DEVELOPER', [Validators.required]),
 
-    department: this.fb.control<Department>('Desarrollo', [Validators.required]),
+    department: this.fb.control<Department>('Engineering', [Validators.required]),
 
     salary: this.fb.control(0, [
       Validators.required,

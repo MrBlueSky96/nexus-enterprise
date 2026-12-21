@@ -1,55 +1,58 @@
-<h1>Gestión de empleados</h1>
+<section class="employees-container">
+  <h2>Listado de empleados</h2>
 
-<!-- <section>
-  <h2>Estadísticas</h2>
+  @if (loading) {
+    <p>Cargando empleados...</p>
+  }
 
-  <p>Total: {{ store.totalEmployees() }}</p>
-  <p>Activos: {{ store.activeEmployees() }}</p>
-  <p>Inactivos: {{ store.inactiveEmployees() }}</p>
+  @if (errorMessage) {
+    <p class="error">
+      {{ errorMessage }}
+    </p>
+  }
 
-  <p>
-    Masa salarial:
-    {{ store.totalSalary() | number: '1.2-2' }} €
-  </p>
-  <p>
-    Media salarial:
-    {{ store.averageSalary() | number: '1.2-2' }} €
-  </p>
-</section> -->
+  @if (!loading && !errorMessage) {
+    @if (employees.length === 0) {
+      <p>No hay empleados registrados.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Departamento</th>
+            <th>Salario</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
 
-<!-- <section>
-  <h2>Filtros</h2>
+        <tbody>
+          @for (employee of employees; track employee.id) {
+            <tr>
+              <td>{{ employee.id }}</td>
 
-  <input
-    #searchInput
-    type="search"
-    placeholder="Buscar empleado..."
-    (input)="store.setSearch(searchInput.value)"
-  />
+              <td>
+                {{ employee.firstName }}
+                {{ employee.lastName }}
+              </td>
 
-  <button (click)="store.setStatus('all')">Todos</button>
+              <td>{{ employee.email }}</td>
 
-  <button (click)="store.setStatus('active')">Activos</button>
+              <td>{{ employee.role }}</td>
 
-  <button (click)="store.setStatus('inactive')">Inactivos</button>
-</section> -->
+              <td>{{ employee.department }}</td>
 
-<section>
-  <h2>Empleados</h2>
+              <td>{{ employee.salary | number: '1.2-2' }} €</td>
 
-  @for (employee of employees; track employee.id) {
-    <article>
-      <h3>{{ employee.firstName }}</h3>
-
-      <p>{{ employee.department }}</p>
-
-      <p>{{ employee.salary | number: '1.2-2' }} €</p>
-
-      <!-- <button (click)="store.toggleEmployee(employee.id)">Cambiar estado</button> -->
-
-      <!-- <button (click)="store.deleteEmployee(employee.id)">Eliminar</button> -->
-    </article>
-  } @empty {
-    <p>No se han encontrado empleados.</p>
+              <td>
+                {{ employee.active ? 'Activo' : 'Inactivo' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
   }
 </section>

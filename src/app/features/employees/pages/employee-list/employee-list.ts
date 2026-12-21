@@ -17,16 +17,29 @@ export class EmployeeListComponent implements OnInit {
 
   employees: Employee[] = [];
 
+  loading = false;
+
+  errorMessage = '';
+
   ngOnInit(): void {
+    this.loadEmployees();
+  }
+
+  loadEmployees(): void {
+    console.log(this.employees);
+    this.loading = true;
     this.employeeService
       .getAll()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (employees) => {
           this.employees = employees;
+          this.loading = false;
         },
         error: (error) => {
           console.error('Error al cargar empleados:', error);
+          this.errorMessage = 'No se pudieron cargar los empleados.';
+          this.loading = false;
         },
       });
   }

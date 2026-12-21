@@ -17,6 +17,10 @@ export class ApiService<T> {
     return this.http.get<T>(`${url}/${id}`);
   }
 
+  getByEmail(url: string, email: string): Observable<T> {
+    return this.http.get<T>(`${url}/email/${email}`);
+  }
+
   create<D>(url: string, dto: D): Observable<T> {
     return this.http.post<T>(url, dto);
   }

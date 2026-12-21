@@ -21,7 +21,9 @@ export class CreateEmployeeFormComponent {
 
     role: ['DEVELOPER' as const, [Validators.required]],
 
-    department: ['Desarrollo' as const, [Validators.required]],
+    department: ['Engineering' as const, [Validators.required]],
+
+    active: [true, [Validators.required]],
 
     salary: [30000, [Validators.required, Validators.min(15000), Validators.max(150000)]],
   });

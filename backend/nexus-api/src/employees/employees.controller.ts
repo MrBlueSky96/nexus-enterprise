@@ -9,7 +9,6 @@ import {
   Post,
 } from '@nestjs/common';
 import { EmployeesService } from './employees.service.js';
-import type { Employee } from './interfaces/employee.interface.js';
 import { CreateEmployeeDto } from './dto/create-employee.dto.js';
 import { UpdateEmployeeDto } from './dto/update-employee.dto.js';
 
@@ -18,22 +17,22 @@ export class EmployeesController {
   constructor(private readonly employeesService: EmployeesService) {}
 
   @Get()
-  findAll(): Employee[] {
+  findAll() {
     return this.employeesService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Employee {
-    return this.employeesService.findOne(id);
-  }
-
   @Get('email/:email')
-  findByEmail(@Param('email') email: string): Employee {
+  findByEmail(@Param('email') email: string) {
     return this.employeesService.findByEmail(email);
   }
 
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.employeesService.findOne(id);
+  }
+
   @Post()
-  create(@Body() createEmployeeDto: CreateEmployeeDto): Employee {
+  create(@Body() createEmployeeDto: CreateEmployeeDto) {
     return this.employeesService.create(createEmployeeDto);
   }
 
@@ -41,12 +40,12 @@ export class EmployeesController {
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateEmployeeDto: UpdateEmployeeDto,
-  ): Employee {
+  ) {
     return this.employeesService.update(id, updateEmployeeDto);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number): void {
+  remove(@Param('id', ParseIntPipe) id: number) {
     return this.employeesService.remove(id);
   }
 }

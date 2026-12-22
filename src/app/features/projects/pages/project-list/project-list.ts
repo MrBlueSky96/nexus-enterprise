@@ -2,13 +2,14 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ProjectService } from '../../data-access/project.service';
 import { Project, ProjectStatus } from '../../models/project.model';
 import { CreateProjectComponent } from './create-project/create-project';
+import { EditProjectComponent } from '../edit-project/edit-project';
 
 @Component({
   selector: 'app-project-list',
   standalone: true,
   templateUrl: './project-list.html',
   styleUrl: './project-list.scss',
-  imports: [CreateProjectComponent],
+  imports: [CreateProjectComponent, EditProjectComponent],
 })
 export class ProjectListComponent implements OnInit {
   private readonly projectService = inject(ProjectService);
@@ -21,6 +22,12 @@ export class ProjectListComponent implements OnInit {
   selectedStatus = signal<ProjectStatus | 'ALL'>('ALL');
 
   showCreateForm = signal(false);
+
+  selectedProject = signal<Project | null>(null);
+  showEditForm = signal(false);
+
+  deletingId = signal<number | null>(null);
+  deleteErrorMessage = signal('');
 
   readonly statuses: { value: ProjectStatus; label: string }[] = [
     { value: 'PLANNING', label: 'Planificación' },
@@ -100,5 +107,44 @@ export class ProjectListComponent implements OnInit {
   onProjectSaved(): void {
     this.showCreateForm.set(false);
     this.loadProjects();
+  }
+
+  openEditForm(project: Project): void {
+    this.selectedProject.set(project);
+    this.showEditForm.set(true);
+  }
+
+  closeEditForm(): void {
+    this.showEditForm.set(false);
+    this.selectedProject.set(null);
+  }
+
+  onProjectUpdated(): void {
+    this.closeEditForm();
+    this.loadProjects();
+  }
+
+  deleteProject(project: Project): void {
+    const confirmed = confirm(`¿Estás seguro de eliminar el proyecto "${project.name}"?`);
+
+    if (!confirmed || this.deletingId() !== null) {
+      return;
+    }
+
+    this.deletingId.set(project.id);
+    this.deleteErrorMessage.set('');
+
+    this.projectService.delete(project.id).subscribe({
+      next: () => {
+        this.projects.update((projects) => projects.filter((p) => p.id !== project.id));
+
+        this.deletingId.set(null);
+      },
+      error: () => {
+        this.deleteErrorMessage.set('No se pudo eliminar el proyecto.');
+
+        this.deletingId.set(null);
+      },
+    });
   }
 }

@@ -12,6 +12,14 @@
     <app-create-project (saved)="onProjectSaved()" (cancelled)="closeCreateForm()" />
   }
 
+  @if (showEditForm() && selectedProject()) {
+    <app-edit-project
+      [project]="selectedProject()!"
+      (saved)="onProjectUpdated()"
+      (cancelled)="closeEditForm()"
+    />
+  }
+
   <div class="stats-grid">
     <article class="stat-card">
       <span>Total proyectos</span>
@@ -61,6 +69,10 @@
       </select>
     </div>
 
+    @if (deleteErrorMessage()) {
+      <p class="error-message">{{ deleteErrorMessage() }}</p>
+    }
+
     @if (loading()) {
       <p class="feedback">Cargando proyectos...</p>
     }
@@ -86,6 +98,7 @@
                 <th>Estado</th>
                 <th>Inicio</th>
                 <th>Finalización</th>
+                <th>Acciones</th>
               </tr>
             </thead>
 
@@ -109,6 +122,17 @@
 
                   <td>
                     {{ project.endDate ? formatDate(project.endDate) : '—' }}
+                  </td>
+
+                  <td>
+                    <button class="secondary-button" (click)="openEditForm(project)">Editar</button>
+                    <button
+                      class="delete-button"
+                      [disabled]="deletingId() !== null"
+                      (click)="deleteProject(project)"
+                    >
+                      Eliminar
+                    </button>
                   </td>
                 </tr>
               }

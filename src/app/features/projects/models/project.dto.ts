@@ -1,28 +1,14 @@
-import { ProjectStatus } from './project.model';
+import { Project, ProjectStatus } from './project.model';
 
-export interface CreateProjectDto {
+export type CreateProjectDto = {
   name: string;
   description: string;
-  status: ProjectStatus;
-  budget: number;
-}
+  status?: ProjectStatus;
+  startDate: string;
+  endDate?: string | null;
+  managerId?: number | null;
+};
 
 export type UpdateProjectDto = Partial<CreateProjectDto>;
 
-export interface ProjectResponseDto {
-  id: string;
-  name: string;
-  description: string;
-  status: ProjectStatus;
-  budget: number;
-  createdAt: string;
-}
-
-export interface PaginatedResponse<T> {
-  data: T[];
-  total: number;
-  page: number;
-  limit: number;
-}
-
-export type ProjectListResponseDto = PaginatedResponse<ProjectResponseDto>;
+export type ProjectSummary = Pick<Project, 'id' | 'name' | 'status' | 'startDate'>;

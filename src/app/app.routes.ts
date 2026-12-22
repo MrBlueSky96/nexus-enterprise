@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { ProjectsPageComponent } from './features/projects/pages/projects-page/projects-page';
+import { ProjectListComponent } from './features/projects/pages/project-list/project-list';
 import { EmployeeListComponent } from './features/employees/pages/employee-list/employee-list';
 import { CreateEmployeeFormComponent } from './features/forms/create-employee-form/create-employee-form';
 import { EmployeeEditFormComponent } from './features/forms/employee-edit-form/employee-edit-form';
@@ -53,8 +53,8 @@ export const routes: Routes = [
       {
         path: 'projects',
         loadComponent: () =>
-          import('./features/projects/pages/projects-page/projects-page').then(
-            (m) => m.ProjectsPageComponent,
+          import('./features/projects/pages/project-list/project-list').then(
+            (m) => m.ProjectListComponent,
           ),
       },
     ],

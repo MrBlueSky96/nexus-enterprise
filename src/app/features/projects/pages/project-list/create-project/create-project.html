@@ -1,0 +1,86 @@
+<section class="form-container">
+  <header>
+    <div>
+      <h2>Nuevo proyecto</h2>
+      <p>Introduce los datos del proyecto.</p>
+    </div>
+
+    <button type="button" class="close-button" (click)="cancelled.emit()">×</button>
+  </header>
+
+  <form [formGroup]="projectForm" (ngSubmit)="submit()">
+    <div class="form-field">
+      <label for="name">Nombre del proyecto</label>
+      <input id="name" type="text" formControlName="name" placeholder="Ej. Nexus Platform" />
+
+      @if (projectForm.controls.name.touched && projectForm.controls.name.invalid) {
+        <small>El nombre es obligatorio y debe tener al menos 2 caracteres.</small>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="description">Descripción</label>
+      <textarea
+        id="description"
+        rows="4"
+        formControlName="description"
+        placeholder="Describe el proyecto..."
+      ></textarea>
+
+      @if (projectForm.controls.description.touched && projectForm.controls.description.invalid) {
+        <small>La descripción debe tener al menos 2 caracteres.</small>
+      }
+    </div>
+
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="status">Estado</label>
+        <select id="status" formControlName="status">
+          @for (status of statuses; track status.value) {
+            <option [value]="status.value">{{ status.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="startDate">Fecha de inicio</label>
+        <input id="startDate" type="date" formControlName="startDate" />
+
+        @if (projectForm.controls.startDate.touched && projectForm.controls.startDate.invalid) {
+          <small>La fecha de inicio es obligatoria.</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="endDate">Fecha de finalización (opcional)</label>
+        <input id="endDate" type="date" formControlName="endDate" />
+      </div>
+
+      <div class="form-field">
+        <label for="managerId">Responsable (opcional)</label>
+
+        <select id="managerId" formControlName="managerId">
+          <option [ngValue]="null">Sin responsable</option>
+
+          @for (employee of employees(); track employee.id) {
+            <option [ngValue]="employee.id">
+              {{ employee.firstName }} {{ employee.lastName }}
+            </option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
+    }
+
+    <footer>
+      <button type="button" class="secondary-button" (click)="cancelled.emit()">Cancelar</button>
+
+      <button type="submit" class="primary-button" [disabled]="projectForm.invalid || loading()">
+        {{ loading() ? 'Guardando...' : 'Crear proyecto' }}
+      </button>
+    </footer>
+  </form>
+</section>

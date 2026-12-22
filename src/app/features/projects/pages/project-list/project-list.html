@@ -1,0 +1,121 @@
+<section class="projects-page">
+  <header class="page-header">
+    <div>
+      <h1>Proyectos</h1>
+      <p>Gestiona y supervisa los proyectos de Nexus.</p>
+    </div>
+
+    <button class="primary-button" (click)="openCreateForm()">+ Nuevo proyecto</button>
+  </header>
+
+  @if (showCreateForm()) {
+    <app-create-project (saved)="onProjectSaved()" (cancelled)="closeCreateForm()" />
+  }
+
+  <div class="stats-grid">
+    <article class="stat-card">
+      <span>Total proyectos</span>
+      <strong>{{ totalProjects() }}</strong>
+    </article>
+
+    <article class="stat-card">
+      <span>Activos</span>
+      <strong>{{ activeProjects() }}</strong>
+    </article>
+
+    <article class="stat-card">
+      <span>En planificación</span>
+      <strong>{{ planningProjects() }}</strong>
+    </article>
+
+    <article class="stat-card">
+      <span>Completados</span>
+      <strong>{{ completedProjects() }}</strong>
+    </article>
+  </div>
+
+  <section class="projects-panel">
+    <div class="panel-header">
+      <div>
+        <h2>Listado de proyectos</h2>
+        <p>Consulta y filtra tus proyectos.</p>
+      </div>
+    </div>
+
+    <div class="filters">
+      <input
+        type="text"
+        placeholder="Buscar proyecto..."
+        [value]="searchTerm()"
+        (input)="searchTerm.set($any($event.target).value)"
+      />
+
+      <select [value]="selectedStatus()" (change)="selectedStatus.set($any($event.target).value)">
+        <option value="ALL">Todos los estados</option>
+
+        @for (status of statuses; track status.value) {
+          <option [value]="status.value">
+            {{ status.label }}
+          </option>
+        }
+      </select>
+    </div>
+
+    @if (loading()) {
+      <p class="feedback">Cargando proyectos...</p>
+    }
+
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
+      <button class="secondary-button" (click)="loadProjects()">Reintentar</button>
+    }
+
+    @if (!loading() && !errorMessage()) {
+      @if (filteredProjects().length === 0) {
+        <div class="empty-state">
+          <h3>No hay proyectos</h3>
+          <p>No se encontraron proyectos con esos filtros.</p>
+        </div>
+      } @else {
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Proyecto</th>
+                <th>Responsable</th>
+                <th>Estado</th>
+                <th>Inicio</th>
+                <th>Finalización</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (project of filteredProjects(); track project.id) {
+                <tr>
+                  <td>
+                    <strong>{{ project.name }}</strong>
+                    <small>{{ project.description }}</small>
+                  </td>
+
+                  <td>{{ getManagerName(project) }}</td>
+
+                  <td>
+                    <span class="status-badge" [attr.data-status]="project.status">
+                      {{ getStatusLabel(project.status) }}
+                    </span>
+                  </td>
+
+                  <td>{{ formatDate(project.startDate) }}</td>
+
+                  <td>
+                    {{ project.endDate ? formatDate(project.endDate) : '—' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+</section>

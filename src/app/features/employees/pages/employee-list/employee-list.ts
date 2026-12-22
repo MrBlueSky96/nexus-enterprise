@@ -32,6 +32,9 @@ export class EmployeeListComponent implements OnInit {
   updateErrorMessage = signal('');
   updateSuccessMessage = signal('');
 
+  deletingId = signal<number | null>(null);
+  deleteErrorMessage = signal('');
+
   ngOnInit(): void {
     this.loadEmployees();
   }
@@ -113,5 +116,41 @@ export class EmployeeListComponent implements OnInit {
     this.showEditForm.set(false);
     this.selectedEmployee.set(null);
     this.updateErrorMessage.set('');
+  }
+
+  deleteEmployee(id: number): void {
+    if (this.deletingId() !== null) {
+      return;
+    }
+
+    const confirmed = confirm('¿Estás seguro de que quieres eliminar este empleado?');
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.deletingId.set(id);
+    this.deleteErrorMessage.set('');
+
+    this.employeeService
+      .delete(id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.deletingId.set(null)),
+      )
+      .subscribe({
+        next: () => {
+          this.employees.update((employees) => employees.filter((employee) => employee.id !== id));
+
+          this.updateSuccessMessage.set('Empleado eliminado correctamente.');
+        },
+        error: (error) => {
+          console.error('Error al eliminar empleado:', error);
+
+          this.deleteErrorMessage.set(
+            error.status === 404 ? 'El empleado ya no existe.' : 'No se pudo eliminar el empleado.',
+          );
+        },
+      });
   }
 }

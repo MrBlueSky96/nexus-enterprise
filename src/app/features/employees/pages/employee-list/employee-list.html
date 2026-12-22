@@ -52,7 +52,25 @@
               <td>{{ employee.salary | number: '1.2-2' }} €</td>
               <td>{{ employee.active ? 'Activo' : 'Inactivo' }}</td>
               <td>
-                <button type="button" (click)="editEmployee(employee)">Editar</button>
+                <button
+                  type="button"
+                  (click)="editEmployee(employee)"
+                  [disabled]="deletingId() !== null"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  (click)="deleteEmployee(employee.id)"
+                  [disabled]="deletingId() !== null"
+                >
+                  {{ deletingId() === employee.id ? 'Eliminando...' : 'Eliminar' }}
+                </button>
+                @if (deleteErrorMessage()) {
+                  <p class="error">
+                    {{ deleteErrorMessage() }}
+                  </p>
+                }
               </td>
             </tr>
           }

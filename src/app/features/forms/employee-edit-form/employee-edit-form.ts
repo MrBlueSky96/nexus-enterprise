@@ -93,39 +93,18 @@ export class EmployeeEditFormComponent implements OnChanges {
 
     const values = this.employeeForm.getRawValue();
 
-    // Construimos un DTO únicamente con los campos modificados.
     const changes: UpdateEmployeeDto = {};
 
-    if (values.firstName !== this.employee.firstName) {
-      changes.firstName = values.firstName;
-    }
+    for (const key of Object.keys(
+      this.employeeForm.controls,
+    ) as (keyof typeof this.employeeForm.controls)[]) {
+      const control = this.employeeForm.controls[key];
 
-    if (values.lastName !== this.employee.lastName) {
-      changes.lastName = values.lastName;
-    }
-
-    if (values.email !== this.employee.email) {
-      changes.email = values.email;
-    }
-
-    if (values.role !== this.employee.role) {
-      changes.role = values.role;
-    }
-
-    if (values.department !== this.employee.department) {
-      changes.department = values.department;
-    }
-
-    if (values.salary !== this.employee.salary) {
-      changes.salary = values.salary;
-    }
-
-    if (values.active !== this.employee.active) {
-      changes.active = values.active;
-    }
-
-    if (Object.keys(changes).length === 0) {
-      return;
+      if (control.dirty) {
+        Object.assign(changes, {
+          [key]: values[key],
+        });
+      }
     }
 
     this.save.emit({

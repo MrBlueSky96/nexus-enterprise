@@ -1,0 +1,152 @@
+<section class="dashboard">
+  <!-- CABECERA -->
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">OVERVIEW</span>
+      <h1>Dashboard</h1>
+      <p>Resumen general de la gestión de Nexus.</p>
+    </div>
+
+    <a routerLink="/employees" class="primary-button">
+      <span>+</span>
+      Gestionar empleados
+    </a>
+  </div>
+
+  <!-- CARGA -->
+
+  @if (loading()) {
+    <div class="message-card">Cargando estadísticas...</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="error-message">
+      {{ errorMessage() }}
+
+      <button (click)="loadEmployees()">Reintentar</button>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage()) {
+    <!-- TARJETAS DE ESTADÍSTICAS -->
+
+    <div class="stats-grid">
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Total empleados</span>
+          <div class="stat-icon purple">♙</div>
+        </div>
+
+        <strong>{{ totalEmployees() }}</strong>
+        <span class="stat-description"> Empleados registrados </span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Empleados activos</span>
+          <div class="stat-icon green">✓</div>
+        </div>
+
+        <strong>{{ activeEmployees() }}</strong>
+        <span class="stat-description"> Personal activo </span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Empleados inactivos</span>
+          <div class="stat-icon red">–</div>
+        </div>
+
+        <strong>{{ inactiveEmployees() }}</strong>
+        <span class="stat-description"> Personal inactivo </span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Departamentos</span>
+          <div class="stat-icon blue">▦</div>
+        </div>
+
+        <strong>{{ totalDepartments() }}</strong>
+        <span class="stat-description"> Departamentos registrados </span>
+      </article>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <div class="content-grid">
+      <section class="panel employees-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Empleados recientes</h2>
+            <p>Resumen del personal registrado</p>
+          </div>
+
+          <a routerLink="/employees" class="text-link"> Ver todos → </a>
+        </div>
+
+        @if (recentEmployees().length === 0) {
+          <div class="empty-state">
+            <span class="empty-icon">♙</span>
+            <h3>No hay empleados todavía</h3>
+            <p>Cuando registres empleados aparecerán aquí.</p>
+
+            <a routerLink="/employees" class="text-link"> Ir a empleados </a>
+          </div>
+        } @else {
+          <div class="employee-list">
+            @for (employee of recentEmployees(); track employee.id) {
+              <div class="employee-row">
+                <div class="employee-avatar">
+                  {{ employee.firstName.charAt(0) }}{{ employee.lastName.charAt(0) }}
+                </div>
+
+                <div class="employee-info">
+                  <strong> {{ employee.firstName }} {{ employee.lastName }} </strong>
+
+                  <span>{{ employee.email }}</span>
+                </div>
+
+                <span class="employee-department">
+                  {{ employee.department }}
+                </span>
+
+                <span
+                  class="status"
+                  [class.status-active]="employee.active"
+                  [class.status-inactive]="!employee.active"
+                >
+                  {{ employee.active ? 'Activo' : 'Inactivo' }}
+                </span>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- PANEL DE PROYECTOS -->
+
+      <section class="panel projects-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Proyectos</h2>
+            <p>Gestión de proyectos</p>
+          </div>
+
+          <div class="project-icon">▦</div>
+        </div>
+
+        <div class="projects-content">
+          <div class="projects-illustration">▦</div>
+
+          <h3>Tu espacio de proyectos</h3>
+
+          <p>Aquí podrás consultar proyectos, responsables, equipos y estados de progreso.</p>
+
+          <a routerLink="/projects" class="secondary-button"> Ir a proyectos </a>
+        </div>
+      </section>
+    </div>
+  }
+</section>

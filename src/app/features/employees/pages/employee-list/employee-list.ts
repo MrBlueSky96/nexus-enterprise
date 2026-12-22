@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -15,6 +15,7 @@ import { EmployeeEditFormComponent } from '../../../forms/employee-edit-form/emp
   standalone: true,
   templateUrl: './employee-list.html',
   imports: [DecimalPipe, EmployeeEditFormComponent],
+  styleUrl: './employee-list.scss',
 })
 export class EmployeeListComponent implements OnInit {
   private readonly employeeService = inject(EmployeeService);
@@ -34,6 +35,16 @@ export class EmployeeListComponent implements OnInit {
 
   deletingId = signal<number | null>(null);
   deleteErrorMessage = signal('');
+
+  searchTerm = signal('');
+
+  totalEmployees = computed(() => this.employees().length);
+
+  activeEmployees = computed(() => this.employees().filter((employee) => employee.active).length);
+
+  inactiveEmployees = computed(
+    () => this.employees().filter((employee) => !employee.active).length,
+  );
 
   ngOnInit(): void {
     this.loadEmployees();
@@ -112,6 +123,11 @@ export class EmployeeListComponent implements OnInit {
       });
   }
 
+  openEdit(employee: Employee): void {
+    this.selectedEmployee.set(employee);
+    this.showEditForm.set(true);
+  }
+
   cancelEdit(): void {
     this.showEditForm.set(false);
     this.selectedEmployee.set(null);
@@ -153,4 +169,23 @@ export class EmployeeListComponent implements OnInit {
         },
       });
   }
+
+  filteredEmployees = computed(() => {
+    const search = this.searchTerm().trim().toLowerCase();
+
+    if (!search) {
+      return this.employees();
+    }
+
+    return this.employees().filter((employee) => {
+      const fullName = `${employee.firstName} ${employee.lastName}`.toLowerCase();
+
+      return (
+        fullName.includes(search) ||
+        employee.email.toLowerCase().includes(search) ||
+        employee.department.toLowerCase().includes(search) ||
+        employee.role.toLowerCase().includes(search)
+      );
+    });
+  });
 }

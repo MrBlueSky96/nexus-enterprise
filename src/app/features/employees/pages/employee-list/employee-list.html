@@ -1,91 +1,198 @@
-<section class="employees-container">
-  <h2>Listado de empleados</h2>
+<section class="employees-page">
+  <!-- CABECERA -->
 
-  @if (loading()) {
-    <p>Cargando empleados...</p>
-  }
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">NEXUS / PERSONAL</span>
+      <h1>Empleados</h1>
+      <p>Administra y consulta los miembros de tu organización.</p>
+    </div>
+  </header>
 
-  @if (errorMessage()) {
-    <p class="error">
-      {{ errorMessage() }}
-    </p>
-  }
+  <!-- MENSAJES -->
 
   @if (updateSuccessMessage()) {
-    <p class="success">
+    <div class="alert alert-success">
       {{ updateSuccessMessage() }}
-    </p>
+    </div>
   }
 
   @if (updateErrorMessage()) {
-    <p class="error">
+    <div class="alert alert-error">
       {{ updateErrorMessage() }}
-    </p>
+    </div>
   }
 
-  @if (!loading() && !errorMessage()) {
-    @if (employees().length === 0) {
-      <p>No hay empleados registrados.</p>
+  @if (errorMessage()) {
+    <div class="alert alert-error">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <!-- ESTADÍSTICAS -->
+
+  <div class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-icon purple">♙</div>
+      <span>Total empleados</span>
+      <strong>{{ totalEmployees() }}</strong>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon green">✓</div>
+      <span>Empleados activos</span>
+      <strong>{{ activeEmployees() }}</strong>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon red">–</div>
+      <span>Empleados inactivos</span>
+      <strong>{{ inactiveEmployees() }}</strong>
+    </article>
+  </div>
+
+  <!-- DIRECTORIO -->
+
+  <section class="employees-panel">
+    <div class="panel-header">
+      <div>
+        <h2>Directorio de empleados</h2>
+        <p>Consulta y administra el personal registrado.</p>
+      </div>
+
+      <span class="results-count"> {{ filteredEmployees().length }} resultados </span>
+    </div>
+
+    <!-- BUSCADOR -->
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span>⌕</span>
+
+        <input
+          type="search"
+          placeholder="Buscar por nombre, email, rol o departamento..."
+          [value]="searchTerm()"
+          (input)="searchTerm.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <!-- CARGA -->
+
+    @if (loading()) {
+      <div class="table-message">Cargando empleados...</div>
     } @else {
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Email</th>
-            <th>Rol</th>
-            <th>Departamento</th>
-            <th>Salario</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
+      @if (filteredEmployees().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">♙</div>
 
-        <tbody>
-          @for (employee of employees(); track employee.id) {
-            <tr>
-              <td>{{ employee.id }}</td>
-              <td>{{ employee.firstName }} {{ employee.lastName }}</td>
-              <td>{{ employee.email }}</td>
-              <td>{{ employee.role }}</td>
-              <td>{{ employee.department }}</td>
-              <td>{{ employee.salary | number: '1.2-2' }} €</td>
-              <td>{{ employee.active ? 'Activo' : 'Inactivo' }}</td>
-              <td>
-                <button
-                  type="button"
-                  (click)="editEmployee(employee)"
-                  [disabled]="deletingId() !== null"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  (click)="deleteEmployee(employee.id)"
-                  [disabled]="deletingId() !== null"
-                >
-                  {{ deletingId() === employee.id ? 'Eliminando...' : 'Eliminar' }}
-                </button>
-                @if (deleteErrorMessage()) {
-                  <p class="error">
-                    {{ deleteErrorMessage() }}
-                  </p>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+          <h3>No se encontraron empleados</h3>
+
+          <p>Prueba con otro término de búsqueda o revisa el directorio.</p>
+        </div>
+      } @else {
+        <!-- TABLA -->
+
+        <div class="table-container">
+          <table class="employees-table">
+            <thead>
+              <tr>
+                <th>EMPLEADO</th>
+                <th>DEPARTAMENTO</th>
+                <th>ROL</th>
+                <th>SALARIO</th>
+                <th>ESTADO</th>
+                <th>ACCIONES</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (employee of filteredEmployees(); track employee.id) {
+                <tr>
+                  <td>
+                    <div class="employee-cell">
+                      <div class="employee-avatar">
+                        {{ employee.firstName.charAt(0) }}{{ employee.lastName.charAt(0) }}
+                      </div>
+
+                      <div class="employee-details">
+                        <strong> {{ employee.firstName }} {{ employee.lastName }} </strong>
+
+                        <span>{{ employee.email }}</span>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>
+                    <span class="department">
+                      {{ employee.department }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <span class="role">
+                      {{ employee.role }}
+                    </span>
+                  </td>
+
+                  <td class="salary">{{ employee.salary | number: '1.0-0' }} €</td>
+
+                  <td>
+                    <span
+                      class="status"
+                      [class.status-active]="employee.active"
+                      [class.status-inactive]="!employee.active"
+                    >
+                      <span class="status-dot"></span>
+                      {{ employee.active ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div class="actions">
+                      <button
+                        type="button"
+                        class="action-button edit"
+                        title="Editar empleado"
+                        (click)="openEdit(employee)"
+                      >
+                        Editar
+                      </button>
+
+                      <button
+                        type="button"
+                        class="action-button delete"
+                        title="Eliminar empleado"
+                        (click)="deleteEmployee(employee.id)"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     }
-  }
+  </section>
+
+  <!-- FORMULARIO DE EDICIÓN -->
 
   @if (showEditForm() && selectedEmployee()) {
-    <section class="edit-section">
-      <h2>Editar empleado</h2>
+    <section class="edit-panel">
+      <div class="edit-panel-header">
+        <div>
+          <h2>Editar empleado</h2>
+          <p>Actualiza los datos del empleado seleccionado.</p>
+        </div>
+      </div>
 
       <app-employee-edit-form
-        [saving]="updating()"
         [employee]="selectedEmployee()!"
+        [saving]="updating()"
         (save)="updateEmployee($event)"
         (cancel)="cancelEdit()"
       />

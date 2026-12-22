@@ -40,7 +40,8 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./features/home/pages/home').then((m) => m.HomeComponent),
+        loadComponent: () =>
+          import('./features/dashboard/pages/dashboard').then((m) => m.DashboardComponent),
       },
       {
         path: 'employees',

@@ -23,6 +23,32 @@ model Employee {
   department String
   salary     Float
   active     Boolean
+  managedProjects Project[] @relation("ProjectManager")
 
   @@map("employees")
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+model Project {
+  id          Int           @id @default(autoincrement())
+  name        String
+  description String
+  status      ProjectStatus @default(PLANNING)
+  startDate   DateTime
+  endDate     DateTime?
+
+  managerId   Int?
+  manager     Employee?     @relation("ProjectManager", fields: [managerId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@map("projects")
 }

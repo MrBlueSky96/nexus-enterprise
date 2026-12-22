@@ -1,0 +1,72 @@
+:host {
+  display: block;
+}
+
+.topbar {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 36px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--nexus-border);
+}
+
+.page-context {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.context-label {
+  color: var(--nexus-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.context-description {
+  color: var(--nexus-muted);
+  font-size: 12px;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eeecff;
+  color: var(--nexus-primary);
+  font-weight: 700;
+}
+
+.account-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.account-name {
+  color: var(--nexus-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.account-role {
+  color: var(--nexus-muted);
+  font-size: 11px;
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    min-height: 65px;
+    padding: 0 16px;
+  }
+}

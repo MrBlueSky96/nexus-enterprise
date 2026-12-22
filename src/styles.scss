@@ -1,1 +1,41 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --nexus-primary: #5145e5;
+  --nexus-primary-hover: #4338ca;
+
+  --nexus-background: #f5f6fa;
+  --nexus-surface: #ffffff;
+
+  --nexus-text: #202b43;
+  --nexus-muted: #64748b;
+
+  --nexus-border: #e6eaf0;
+
+  --nexus-success: #16a36a;
+  --nexus-danger: #dc5555;
+
+  --nexus-radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--nexus-background);
+  color: var(--nexus-text);
+  font-family: Inter, Arial, sans-serif;
+  font-size: 14px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}

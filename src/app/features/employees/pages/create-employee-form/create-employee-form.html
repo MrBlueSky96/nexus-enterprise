@@ -1,0 +1,81 @@
+<section class="form-container">
+  <header class="form-header">
+    <div>
+      <h2>Nuevo empleado</h2>
+      <p>Introduce la información del empleado.</p>
+    </div>
+
+    <button type="button" class="close-button" (click)="cancelled.emit()">×</button>
+  </header>
+
+  <form [formGroup]="employeeForm" (ngSubmit)="submit()">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="firstName">Nombre</label>
+        <input id="firstName" formControlName="firstName" placeholder="Nombre" />
+
+        @if (employeeForm.controls.firstName.touched && employeeForm.controls.firstName.invalid) {
+          <small>Introduce un nombre de al menos 2 caracteres.</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="lastName">Apellidos</label>
+        <input id="lastName" formControlName="lastName" placeholder="Apellidos" />
+
+        @if (employeeForm.controls.lastName.touched && employeeForm.controls.lastName.invalid) {
+          <small>Introduce los apellidos.</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="email">Correo electrónico</label>
+        <input id="email" type="email" formControlName="email" placeholder="nombre@empresa.com" />
+
+        @if (employeeForm.controls.email.touched && employeeForm.controls.email.invalid) {
+          <small>Introduce un correo válido.</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="role">Rol</label>
+        <select id="role" formControlName="role">
+          @for (role of roles; track role) {
+            <option [value]="role">{{ role }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="department">Departamento</label>
+        <select id="department" formControlName="department">
+          @for (department of departments; track department) {
+            <option [value]="department">{{ department }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="salary">Salario</label>
+        <input id="salary" type="number" formControlName="salary" min="0" />
+      </div>
+    </div>
+
+    <label class="checkbox-field">
+      <input type="checkbox" formControlName="active" />
+      Empleado activo
+    </label>
+
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
+    }
+
+    <footer class="form-actions">
+      <button type="button" class="secondary-button" (click)="cancelled.emit()">Cancelar</button>
+
+      <button type="submit" class="primary-button" [disabled]="employeeForm.invalid || loading()">
+        {{ loading() ? 'Guardando...' : 'Crear empleado' }}
+      </button>
+    </footer>
+  </form>
+</section>

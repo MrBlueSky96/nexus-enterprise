@@ -8,13 +8,14 @@ import { finalize } from 'rxjs';
 import { EmployeeService } from '../../data-access/employee.service';
 import { Employee } from '../../models/employee.model';
 import { UpdateEmployeeDto } from '../../models/employee.dto';
-import { EmployeeEditFormComponent } from '../../../forms/employee-edit-form/employee-edit-form';
+import { EmployeeEditFormComponent } from '../employee-edit-form/employee-edit-form';
+import { CreateEmployeeComponent } from '../create-employee-form/create-employee-form';
 
 @Component({
   selector: 'employee-list',
   standalone: true,
   templateUrl: './employee-list.html',
-  imports: [DecimalPipe, EmployeeEditFormComponent],
+  imports: [DecimalPipe, CreateEmployeeComponent, EmployeeEditFormComponent],
   styleUrl: './employee-list.scss',
 })
 export class EmployeeListComponent implements OnInit {
@@ -22,26 +23,20 @@ export class EmployeeListComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   employees = signal<Employee[]>([]);
-
   loading = signal(false);
   errorMessage = signal('');
-
   selectedEmployee = signal<Employee | null>(null);
+  showCreateForm = signal(false);
   showEditForm = signal(false);
   updating = signal(false);
-
   updateErrorMessage = signal('');
   updateSuccessMessage = signal('');
-
   deletingId = signal<number | null>(null);
   deleteErrorMessage = signal('');
-
   searchTerm = signal('');
 
   totalEmployees = computed(() => this.employees().length);
-
   activeEmployees = computed(() => this.employees().filter((employee) => employee.active).length);
-
   inactiveEmployees = computed(
     () => this.employees().filter((employee) => !employee.active).length,
   );
@@ -121,6 +116,19 @@ export class EmployeeListComponent implements OnInit {
           }
         },
       });
+  }
+
+  openCreateForm(): void {
+    this.showCreateForm.set(true);
+  }
+
+  closeCreateForm(): void {
+    this.showCreateForm.set(false);
+  }
+
+  onEmployeeCreated(): void {
+    this.showCreateForm.set(false);
+    this.loadEmployees();
   }
 
   openEdit(employee: Employee): void {

@@ -7,6 +7,8 @@
       <h1>Empleados</h1>
       <p>Administra y consulta los miembros de tu organización.</p>
     </div>
+
+    <button class="primary-button" (click)="openCreateForm()">+ Nuevo empleado</button>
   </header>
 
   <!-- MENSAJES -->
@@ -178,6 +180,11 @@
       }
     }
   </section>
+
+  <!-- FORMULARIO DE CREACIÓN -->
+  @if (showCreateForm()) {
+    <app-create-employee (saved)="onEmployeeCreated()" (cancelled)="closeCreateForm()" />
+  }
 
   <!-- FORMULARIO DE EDICIÓN -->
 

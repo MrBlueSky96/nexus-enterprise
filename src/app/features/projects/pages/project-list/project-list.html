@@ -125,14 +125,18 @@
                   </td>
 
                   <td>
-                    <button class="secondary-button" (click)="openEditForm(project)">Editar</button>
-                    <button
-                      class="delete-button"
-                      [disabled]="deletingId() !== null"
-                      (click)="deleteProject(project)"
-                    >
-                      Eliminar
-                    </button>
+                    <div class="actions">
+                      <button class="action-button edit" (click)="openEditForm(project)">
+                        Editar
+                      </button>
+                      <button
+                        class="action-button delete"
+                        [disabled]="deletingId() !== null"
+                        (click)="deleteProject(project)"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
                   </td>
                 </tr>
               }

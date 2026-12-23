@@ -9,15 +9,16 @@ import {
 } from '@angular/core';
 
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Department, Employee } from '../../employees/models/employee.model';
-import { UpdateEmployeeDto } from '../../employees/models/employee.dto';
-import { Role } from '../../employees/models/employee-permissions';
+import { Role } from '../../models/employee-permissions';
+import { UpdateEmployeeDto } from '../../models/employee.dto';
+import { Employee, Department } from '../../models/employee.model';
 
 @Component({
   selector: 'app-employee-edit-form',
   standalone: true,
   imports: [ReactiveFormsModule],
   templateUrl: './employee-edit-form.html',
+  styleUrl: './employee-edit-form.scss',
 })
 export class EmployeeEditFormComponent implements OnChanges {
   private readonly fb = inject(FormBuilder).nonNullable;

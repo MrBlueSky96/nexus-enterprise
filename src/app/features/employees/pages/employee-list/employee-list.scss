@@ -24,6 +24,13 @@
   }
 }
 
+.eyebrow {
+  color: var(--nexus-primary);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
 .primary-button {
   display: inline-flex;
   align-items: center;
@@ -45,13 +52,6 @@
     background: var(--nexus-primary-hover);
     transform: translateY(-1px);
   }
-}
-
-.eyebrow {
-  color: var(--nexus-primary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
 }
 
 .stats-grid {
